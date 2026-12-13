@@ -1,0 +1,3 @@
+[submodule "external/PSX2CTR"]
+	path = external/PSX2CTR
+	url = https://github.com/CheeserLPC/PSX2CTR.git
