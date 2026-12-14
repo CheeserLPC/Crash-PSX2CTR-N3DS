@@ -9,7 +9,8 @@ Initial beta release of the native New Nintendo 3DS static recompilation of *Cra
 ## Verified Hardware Status (New 3DS, Release Build)
 
 - **Boot & Gameplay:** Boots cleanly to playable gameplay; dual Memory Card save/load (`crash_mc1.mcr`, `crash_mc2.mcr`) verified.
-- **60 FPS 2D Interpolation (Opt-In):** Disabled by default; enable **60FPS INTERP** in the bottom-screen **`OPTIONS`** tab for smooth 60 FPS interpolated rendering in `800×240` wide 2D mode (`enable_800px_2d`) with automatic 30 Hz fallback on heavy scenes.
+- **800px Wide 2D Mode (`enable_800px_2d`):** Automatically renders at native `800×240` high-resolution 2D mode when the 3D slider is off (on 3DS / New 3DS / New 2DS XL; guarded against Old 2DS) for extra-crisp text, HUD, and polygon edges, seamlessly switching to `400×240` Stereoscopic 3D when the slider is raised.
+- **60 FPS 2D Interpolation (Opt-In):** Disabled by default; enable **60FPS INTERP** in the bottom-screen **`OPTIONS`** tab for smooth 60 FPS interpolated rendering in 2D mode with automatic 30 Hz fallback on heavy scenes.
 - **Hardware Stereoscopic 3D (~30 FPS):** Full stereo 3D rendering driven by the physical 3D slider (`pal_get_3d_slider`), with Hor+ 5:3 widescreen (`widescreen_hor_plus` + `frustum_widen`).
 - **3-Page Bottom-Screen HUD, Atlas & Options:** Live tracker, quick-access atlas, and persistent options tab.
 - **Upstream Fixes Included (`PSX2CTR v0.1.3-beta`):** PS1 STP/CLUT alpha transparency, SPU SFX truncation (`KOFF` race), 3D splash vertical lines / cmdbuf replay perf + shadow-state resync, transition stale polygons & beach texture eviction, and the level-exit hang (CD sector pacing `<= 2`/VBlank + `INT2` delivery + single-threaded unbuffered chunk reader).
