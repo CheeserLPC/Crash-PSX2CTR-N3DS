@@ -1,0 +1,103 @@
+name: Release Crash Hooks (hooks.p2c + Runner + QR)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Hooks semver (e.g. 0.1.0-beta)"
+        required: true
+        default: "0.1.0-beta"
+      min_runner:
+        description: "Minimum Runner semver (e.g. 0.1.3-beta)"
+        required: false
+        default: "0.1.3-beta"
+      notes:
+        description: "Short release notes"
+        required: false
+        default: "Crash Bandicoot hooks"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout Crash-PSX2CTR (with PSX2CTR submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Python 3, PIL, pip and curl
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 python3-pil python3-pip curl
+          python3 -m pip install --no-cache-dir --break-system-packages qrcode || \
+            python3 -m pip install --no-cache-dir qrcode
+
+      - name: Build open-source hooks.p2c (zero copyrighted files)
+        run: |
+          VERSION="${{ inputs.version || github.ref_name }}"
+          VERSION="${VERSION#v}"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          TAG="${{ github.ref_name }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="v${VERSION}"
+          fi
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "BASE_URL=https://github.com/${{ github.repository }}/releases/download/${TAG}" >> "$GITHUB_ENV"
+          MIN_RUNNER="${{ inputs.min_runner }}"
+          if [ -z "$MIN_RUNNER" ]; then MIN_RUNNER="0.1.3-beta"; fi
+          echo "MIN_RUNNER=${MIN_RUNNER}" >> "$GITHUB_ENV"
+
+          make BUILD_MODE=hooks BUILD_DIR=build-hooks DEBUG_LOG=0 -j$(nproc)
+
+      - name: Sign hooks.p2c OTA manifest (if key configured) and bundle latest PSX2CTR Runner
+        env:
+          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+        run: |
+          mkdir -p build-hooks/release
+          cp build-hooks/sdmc/psx2ctr/crash/hooks.p2c build-hooks/release/hooks.p2c
+          if [ -n "${OTA_SIGNING_KEY}" ]; then
+            python3 external/PSX2CTR/tools/ota_sign.py sign-hooks \
+              --key env:OTA_SIGNING_KEY \
+              --game-id crash \
+              --version "${VERSION}" \
+              --abi-major 1 \
+              --min-runner "${MIN_RUNNER}" \
+              --hooks build-hooks/release/hooks.p2c \
+              --hooks-url "${BASE_URL}/hooks.p2c" \
+              --notes "${{ inputs.notes || 'Crash Bandicoot open-source hooks.p2c' }}" \
+              --out-dir build-hooks/release
+          fi
+          curl -fSL "https://github.com/CheeserLPC/PSX2CTR/releases/latest/download/runner.cia" -o build-hooks/release/runner.cia
+          curl -fSL "https://github.com/CheeserLPC/PSX2CTR/releases/latest/download/runner.3dsx" -o build-hooks/release/runner.3dsx
+
+      - name: Generate FBI install QR for runner.cia
+        run: |
+          python3 -c "import os, qrcode; qrcode.make(os.environ['BASE_URL'] + '/runner.cia').save('build-hooks/release/runner_cia_qr.png')"
+
+      - name: Prepare release notes
+        run: |
+          sed -e "s|__BASE_URL__|${BASE_URL}|g" -e "s|__VERSION__|${VERSION}|g" \
+            .github/release-notes/hooks.md > build-hooks/release/body.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: "Crash Bandicoot (N3DS) v${{ env.VERSION }}"
+          body_path: build-hooks/release/body.md
+          files: |
+            build-hooks/release/hooks.p2c
+            build-hooks/release/runner.cia
+            build-hooks/release/runner.3dsx
+            build-hooks/release/runner_cia_qr.png
+            build-hooks/release/manifest.json
+            build-hooks/release/manifest.sig
+          fail_on_unmatched_files: false

@@ -345,6 +345,7 @@ typedef struct {
 static CrashFrameSnap sPrevSnap;
 static CrashFrameSnap sCurrSnap;
 static bool           sPrevValid = false;
+static uint32_t       sInterpCooldown = 0u;
 
 static inline bool is_valid_ram_ptr(uint32_t addr)
 {
@@ -464,8 +465,7 @@ static void apply_gool_obj_half(Ps1Cpu *cpu, uint32_t addr,
 {
     if (!prev->active || !curr->active) return;
     if (prev->global_ptr != curr->global_ptr ||
-        prev->subtype    != curr->subtype    ||
-        prev->entity_id  != curr->entity_id) {
+        prev->subtype    != curr->subtype) {
         return; /* Newly spawned or recycled slot: keep authoritative t=1.0 */
     }
     /* Do not interpolate screen-space HUD/overlay GOOL objects (status_b bit 21) */
@@ -483,7 +483,10 @@ static void apply_gool_obj_half(Ps1Cpu *cpu, uint32_t addr,
                 (uint32_t)lerp_i32_half(prev->trans[i], curr->trans[i]));
         ps1_w32(cpu, addr + CRASH_GOOL_OFF_ROT + i * 4u,
                 (uint32_t)lerp_angle12_half(prev->rot[i], curr->rot[i]));
-        if (iabs32(curr->scale[i] - prev->scale[i]) <= CRASH_OBJ_SCALE_CUTOFF) {
+        /* Never lerp scale across a sign flip (e.g. +0x1000 -> -0x1000 horizontal mirror),
+         * which would pass through 0 and collapse Crash's mesh for 1 frame. */
+        if ((prev->scale[i] ^ curr->scale[i]) >= 0 &&
+            iabs32(curr->scale[i] - prev->scale[i]) < 0x1000) {
             ps1_w32(cpu, addr + CRASH_GOOL_OFF_SCALE + i * 4u,
                     (uint32_t)lerp_i32_half(prev->scale[i], curr->scale[i]));
         }
@@ -728,6 +731,7 @@ int ps1_game_hook_render_frame(Ps1Cpu *cpu)
     /* Cap Stereo 3D at 30 FPS; also disable if 60 FPS toggle is off */
     if (!sOptInterp60fps || (pal_get_3d_slider() > 0.01f)) {
         sPrevValid = false;
+        sInterpCooldown = 0u;
         sLastRenderVblank = sLatestVblank;
         return 0;
     }
@@ -735,6 +739,7 @@ int ps1_game_hook_render_frame(Ps1Cpu *cpu)
     uint32_t level_id = 0u;
     if (!is_3d_gameplay_active(cpu, &level_id)) {
         sPrevValid = false;
+        sInterpCooldown = 0u;
         sLastRenderVblank = sLatestVblank;
         return 0;
     }
@@ -777,13 +782,25 @@ int ps1_game_hook_render_frame(Ps1Cpu *cpu)
 #endif
 
     bool cam_tp = sPrevValid && camera_teleported(&sPrevSnap.cam, &sCurrSnap.cam);
-    bool behind = ((int32_t)(sLatestVblank - sLastRenderVblank) >= 2);
+    /* If even 1 VBlank already fired during sim + t=1.0 render, the prior tick's
+     * t=1.0 frame has ALREADY been presented (clearing the C3D scene buffer).
+     * Calling Pass 1's VSync(0) now would both present an empty black frame AND
+     * push this 30 Hz tick to 3 VBlanks (slowing down simulation & music).
+     * Skip Pass 1 immediately and hold a brief cooldown so heavy scenes stay at
+     * rock-solid 30 Hz sim / full-speed music with zero black flashes. */
+    bool behind = ((int32_t)(sLatestVblank - sLastRenderVblank) >= 1);
+    if (behind) {
+        sInterpCooldown = 6u;
+    } else if (sInterpCooldown > 0u) {
+        sInterpCooldown--;
+    }
     bool can_interp = sPrevValid
                    && (sPrevSnap.level_id    == sCurrSnap.level_id)
                    && (sPrevSnap.player_addr == sCurrSnap.player_addr)
                    && (sPrevSnap.pool_base   == sCurrSnap.pool_base)
                    && !cam_tp
-                   && !behind;
+                   && !behind
+                   && (sInterpCooldown == 0u);
 
     if (can_interp) {
 #ifdef DEBUG_LOG
@@ -807,6 +824,14 @@ int ps1_game_hook_render_frame(Ps1Cpu *cpu)
 
         uint32_t gflags = ps1_r32(cpu, CRASH_ADDR_GAME_FLAGS);
         uint32_t saved_shake = ps1_r32(cpu, CRASH_ADDR_SCREEN_SHAKE);
+        uint32_t saved_cam2[3];
+        uint32_t saved_prev_cam[6];
+        for (uint32_t i = 0; i < 3; i++) {
+            saved_cam2[i] = ps1_r32(cpu, 0x80057888u + i * 4u);
+        }
+        for (uint32_t i = 0; i < 6; i++) {
+            saved_prev_cam[i] = ps1_r32(cpu, 0x80061920u + i * 4u);
+        }
 
         /* 2. Prepare idle buffer (buf_half) for the t = 0.5 intermediate pass
          *    without touching buf_full (which holds the authoritative t = 1.0 OT). */
@@ -838,6 +863,12 @@ int ps1_game_hook_render_frame(Ps1Cpu *cpu)
          *    are 100% untouched (next tick's main loop rebuilds camera matrices). */
         restore_all_gool(cpu, &sCurrSnap);
         restore_camera(cpu, &sCurrSnap.cam);
+        for (uint32_t i = 0; i < 3; i++) {
+            ps1_w32(cpu, 0x80057888u + i * 4u, saved_cam2[i]);
+        }
+        for (uint32_t i = 0; i < 6; i++) {
+            ps1_w32(cpu, 0x80061920u + i * 4u, saved_prev_cam[i]);
+        }
         ps1_w32(cpu, CRASH_ADDR_SCREEN_SHAKE, saved_shake);
         ps1_w32(cpu, CRASH_ADDR_NEXT_DRAW, buf_full);
 
@@ -845,12 +876,8 @@ int ps1_game_hook_render_frame(Ps1Cpu *cpu)
         u64 t_p1_draw0 = svcGetSystemTick();
         sProfP1BuildTicks += (t_p1_draw0 - t_p1_start);
 #endif
-        /* 8. Submit t = 0.5 OT for presentation on the upcoming even VBlank inside
-         *    Pass 2's GfxSwapBuffers. */
-        cpu->r[4] = buf_full + 4u;
-        CALL_PUT_DISP_ENV(cpu);
-        cpu->r[4] = buf_half + 24u;
-        CALL_PUT_DRAW_ENV(cpu);
+        /* 8. Submit t = 0.5 OT directly (DispEnv/DrawEnv are already bound to
+         *    buf_full / buf_half from the previous tick's GfxSwapBuffers). */
         cpu->r[4] = buf_half + 136u;
         CALL_DRAW_OTAG(cpu);
 #ifdef DEBUG_LOG
@@ -878,6 +905,9 @@ int ps1_game_hook_render_frame(Ps1Cpu *cpu)
     u64 t_p2_start = svcGetSystemTick();
 #endif
     call_crash_swap_buffers(cpu);
+    if (can_interp && (int32_t)(sLatestVblank - sLastRenderVblank) >= 3) {
+        sInterpCooldown = 6u;
+    }
 #ifdef DEBUG_LOG
     sProfP2Ticks += (svcGetSystemTick() - t_p2_start);
     if (can_interp && (int32_t)(sLatestVblank - vbl_before_p2) >= 2) {

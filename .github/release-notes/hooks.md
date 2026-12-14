@@ -1,0 +1,54 @@
+# Crash Bandicoot — New 3DS Port (`v__VERSION__`)
+
+Initial beta release of the native New Nintendo 3DS static recompilation of *Crash Bandicoot* (**USA, `SCUS-94900`**), built on **PSX2CTR** (`v0.1.3-beta`, ABI v1.2).
+
+> **Note:** No copyrighted game assets, disc images, or lifted `game.p2c` binaries are included. The `runner.cia`, `runner.3dsx`, and `hooks.p2c` below are 100% open-source MIT software. You build `game.p2c` once on PC from your own legally obtained MODE2/2352 `.bin` dump of *Crash Bandicoot* (`SCUS-94900`).
+
+---
+
+## Verified Hardware Status (New 3DS, Release Build)
+
+- **Boot & Gameplay:** Boots cleanly to playable gameplay; dual Memory Card save/load (`crash_mc1.mcr`, `crash_mc2.mcr`) verified.
+- **60 FPS 2D Interpolation:** Smooth 60 FPS interpolated rendering in `800×240` wide 2D mode (`enable_800px_2d`) with automatic 30 Hz fallback on heavy scenes to keep music and simulation at full speed.
+- **Hardware Stereoscopic 3D (~30 FPS):** Full stereo 3D rendering driven by the physical 3D slider (`pal_get_3d_slider`), with Hor+ 5:3 widescreen (`widescreen_hor_plus` + `frustum_widen`).
+- **3-Page Bottom-Screen HUD, Atlas & Options:** Live tracker, quick-access atlas, and persistent options tab.
+- **Upstream Fixes Included (`PSX2CTR v0.1.3-beta`):** PS1 STP/CLUT alpha transparency, SPU SFX truncation (`KOFF` race), 3D splash vertical lines / cmdbuf replay perf + shadow-state resync, transition stale polygons & beach texture eviction, and the level-exit hang (CD sector pacing `<= 2`/VBlank + `INT2` delivery + single-threaded unbuffered chunk reader).
+
+### Known Issues / Notes
+- **216p Vertical Black Bars:** Crop/fill for 216p vertical black bars is intentionally opted out for Crash.
+- **Old 3DS / 2DS:** This release targets **New Nintendo 3DS / New 2DS XL + Luma3DS**. An experimental monolithic O3DS repo is at [Crash-PSX2CTR-O3DS](https://github.com/CheeserLPC/Crash-PSX2CTR-O3DS).
+
+---
+
+## What's Included in This Release
+
+- **`hooks.p2c` *(~52 KB, MIT)*:** Open-source Crash Bandicoot hooks (60 FPS interpolation, 3-page bottom-screen UI, widescreen/stereo config). Copy to `sdmc:/psx2ctr/crash/hooks.p2c`.
+- **`runner.cia` *(Recommended — 178 MB Mode + In-App OTA Self-Update, PSX2CTR v0.1.3-beta)*:** Install via FBI.
+- **`runner.3dsx` *(Homebrew Launcher — 124 MB Mode, PSX2CTR v0.1.3-beta)*:** Copy to `sdmc:/3ds/PSX2CTR.3dsx`.
+- **`runner_cia_qr.png`:** QR code for one-shot FBI remote install over Wi-Fi.
+
+---
+
+## How to Build `game.p2c` (First-Time Setup)
+
+1. Download and extract the **Source code (zip)** below *(no `git` needed—`build.py` automatically fetches the `PSX2CTR` SDK if `external/PSX2CTR` is empty)*.
+2. Install [devkitPro](https://devkitpro.org/) (`dkp-pacman -S 3ds-dev`) and Python 3.10+.
+3. Drop your legally dumped *Crash Bandicoot* (`SCUS-94900`) MODE2/2352 `.bin` into `discs/` and run `build.bat` (Windows) or `./build.sh` (Linux/macOS), or `python build.py --fetch-runner --sd <SD_ROOT>`.
+
+---
+
+## Install `runner.cia` via FBI (QR Code)
+
+Open **FBI** on your New 3DS -> **Remote Install** -> **Scan QR Code** and scan below to install `runner.cia` directly:
+
+![FBI QR Code for runner.cia](__BASE_URL__/runner_cia_qr.png)
+
+---
+
+## 3DS SD Card Setup
+
+```text
+sdmc:/psx2ctr/crash/game.p2c    <- your user-built payload (once, on PC)
+sdmc:/psx2ctr/crash/hooks.p2c   <- download below
+sdmc:/psx2ctr/crash/disc1.bin   <- your legally dumped Crash Bandicoot (SCUS-94900) MODE2/2352 .bin
+```
