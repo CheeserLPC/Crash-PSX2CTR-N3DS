@@ -1,0 +1,13 @@
+discs/
+assets/
+src/
+build*/
+*.bin
+*.cue
+*.iso
+*.3dsx
+*.cia
+*.p2c
+*.key
+.git/
+__pycache__/

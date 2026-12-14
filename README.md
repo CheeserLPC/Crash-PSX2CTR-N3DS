@@ -6,6 +6,8 @@
 
 > **Looking for Old 3DS / 2DS?** This repository is the **New 3DS split/OTA edition** (requires New 3DS / New 2DS XL + Luma3DS). A separate monolithic build without OTA updates for Original 3DS / 2DS lives at [Crash-PSX2CTR-O3DS](https://github.com/CheeserLPC/Crash-PSX2CTR-O3DS).
 
+> **New to this or confused by the setup?** Read the **[Step-by-Step Beginner's Install Guide](INSTALL.md)**! It explains everything in plain English (whether you need a PC, what to do after installing Docker Desktop, and how to copy files to your 3DS).
+
 ---
 
 ## Features (Verified on Real New 3DS Hardware)
@@ -30,14 +32,41 @@
 
 ---
 
-## How to Build `game.p2c` (First-Time Setup)
+## Quick Setup Overview (PC One-Time Build -> 3DS)
 
-### Prerequisites
-- [devkitPro](https://devkitpro.org/) with `3ds-dev` (`dkp-pacman -S 3ds-dev`)
-- Python 3.10+
-- Your legally obtained **MODE2/2352** `.bin` dump of *Crash Bandicoot* (USA, `SCUS-94900`)
+You **must build `game.p2c` once on a PC** (Windows, Mac, or Linux) from your own Crash Bandicoot disc—you cannot build it directly on the 3DS. Once it's on your SD card, you never need the PC again; future updates are downloaded directly on your New 3DS over Wi-Fi.
 
-### Option 1: One-Command Builder (`build.py`)
+### Required Disc (`SCUS-94900`)
+
+Your legally obtained **MODE2/2352** `.bin` dump of *Crash Bandicoot* (USA, `SCUS-94900`) should match these hashes:
+
+| Field | Value |
+| :--- | :--- |
+| **Title / Serial** | *Crash Bandicoot* (USA) — `SCUS-94900` |
+| **Size** | `632,083,536` bytes |
+| **CRC-32** | `41b5f211` |
+| **MD5** | `b4aeaf0c0bb2f2000f31d12e7b59f8f9` |
+| **SHA-256** | `35d4b837108adc4c5313a45c0f203aa76bc0911873204e908512187379eb98ec` |
+
+---
+
+## Step 1: Build `game.p2c` on PC (One-Time Setup)
+
+Choose whichever option is easiest for you (even if you downloaded GitHub's **Source code (zip)** without git, `build.py` automatically fetches the `PSX2CTR` SDK for you!).
+
+### Option 1: Docker Build *(Easiest — Zero Toolchain Setup)*
+No devkitPro, Python, or compiler installation required—only [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux). *(See [INSTALL.md](INSTALL.md) for a full walkthrough.)*
+
+1. **Open Docker Desktop** and wait until it says **Engine running**.
+2. Put your Crash `.bin` inside the `discs/` folder in the project root (if `discs/` doesn't exist yet, `build-docker.bat` will create it for you).
+3. Run the Docker wrapper:
+   - **Windows:** Double-click `build-docker.bat` *(also offers to copy everything directly to your 3DS SD card when finished!)*
+   - **Linux / macOS:** Run `./build-docker.sh`
+4. Your finished `game.p2c`, `hooks.p2c`, `PSX2CTR_runner.cia`, and `PSX2CTR.3dsx` are staged in `build-3ds/sdmc/`.
+
+### Option 2: One-Command Builder (`build.py`)
+Requires [devkitPro](https://devkitpro.org/) (`dkp-pacman -S 3ds-dev`) and Python 3.10+.
+
 1. Clone this repository (with submodules) or download the source archive:
    ```bash
    git clone --recursive https://github.com/CheeserLPC/Crash-PSX2CTR-N3DS.git
@@ -48,7 +77,7 @@
    - **Windows:** `build.bat` *(or `python build.py --fetch-runner --sd E:`)*
    - **Linux / macOS:** `./build.sh` *(or `python3 build.py --fetch-runner --sd /media/3ds`)*
 
-### Option 2: Manual `make` (Advanced / Testing Workspace)
+### Option 3: Manual `make` (Advanced / Testing Workspace)
 If you keep extracted assets and build outputs in a sibling `../Crash-PSX2CTR-Testing` folder (the `Makefile` default):
 ```powershell
 # PowerShell (Windows devkitPro)
@@ -60,28 +89,29 @@ Pass `TESTING_DIR=.` to build in-tree inside git-ignored `assets/`, `src/`, and 
 
 ---
 
-## Required Disc (`SCUS-94900`)
+## Step 2: Copy to Your 3DS SD Card & Install
 
-Your legally obtained **MODE2/2352** `.bin` dump of *Crash Bandicoot* (USA) should match these hashes:
+If you didn't use the automatic SD card copy in `build-docker.bat` or `build.py --sd`, copy the contents of `build-3ds/sdmc/` to the root of your 3DS SD card and copy your Crash `.bin` as `disc1.bin`:
 
-| Field | Value |
-| :--- | :--- |
-| **Size** | `632,083,536` bytes |
-| **CRC-32** | `41b5f211` |
-| **MD5** | `b4aeaf0c0bb2f2000f31d12e7b59f8f9` |
-| **SHA-256** | `35d4b837108adc4c5313a45c0f203aa76bc0911873204e908512187379eb98ec` |
+```text
+sdmc:/cias/PSX2CTR_runner.cia    <- install via FBI on your New 3DS (178 MB mode + OTA self-update)
+sdmc:/3ds/PSX2CTR.3dsx           <- optional, only if using Homebrew Launcher (124 MB mode)
+sdmc:/psx2ctr/crash/game.p2c     <- built once on PC from your disc
+sdmc:/psx2ctr/crash/hooks.p2c    <- open-source hooks (built locally or fetched via OTA)
+sdmc:/psx2ctr/crash/disc1.bin    <- your legally dumped Crash Bandicoot (SCUS-94900) MODE2/2352 .bin
+```
+
+1. **Install `PSX2CTR_runner.cia`** via **FBI** on your New 3DS (`SD` -> `cias` -> `PSX2CTR_runner.cia` -> **Install and delete CIA**), or launch `PSX2CTR.3dsx` from the Homebrew Launcher.
+2. Launch **PSX2CTR** from your HOME Menu!
+
+Memory Card saves are created automatically at `sdmc:/psx2ctr/crash/crash_mc1.mcr` and `sdmc:/psx2ctr/crash/crash_mc2.mcr`.
 
 ---
 
-## 3DS SD Card Setup
+## Over-the-Air (OTA) Updates
 
-1. Install **`runner.cia`** via FBI *(recommended — 178 MB extended memory + in-app OTA self-update)*, or copy **`runner.3dsx`** to `sdmc:/3ds/PSX2CTR.3dsx`.
-2. Place your files on your SD card under `sdmc:/psx2ctr/crash/`:
+Once `game.p2c` is on your SD card, you **never need to rebuild `game.p2c`** when new Runner or Crash hook updates are released:
 
-```text
-sdmc:/psx2ctr/crash/game.p2c    <- user-built once on PC from your disc
-sdmc:/psx2ctr/crash/hooks.p2c   <- open-source hooks (from Releases or built locally)
-sdmc:/psx2ctr/crash/disc1.bin   <- your legally dumped Crash Bandicoot (SCUS-94900) MODE2/2352 .bin
-```
-
-Launch **PSX2CTR** on a **New Nintendo 3DS / New 3DS XL / New 2DS XL** (with **Luma3DS**) and enjoy!
+1. Launch **PSX2CTR** on your New 3DS and press **`Y`** (or tap the bottom screen) before auto-boot finishes.
+2. Press **`A`** to update the **Universal Runner** (`CheeserLPC/PSX2CTR`), or **`X`** to update **Crash's `hooks.p2c`** (`CheeserLPC/Crash-PSX2CTR-N3DS`).
+3. Every manifest is verified with the baked-in **Ed25519** public key and every downloaded binary is verified with **SHA-256** before installation. Previous `hooks.p2c` / `.3dsx` files are backed up to `.bak` automatically.

@@ -69,10 +69,21 @@ def find_crash_disc(explicit: Optional[Path]) -> Path:
     if candidates:
         return candidates[0]
 
+    # Check for common compressed/alternative formats in discs/ to give a helpful hint
+    discs_dir = ROOT / "discs"
+    hint = ""
+    if discs_dir.is_dir():
+        other_files = [p.name for p in sorted(discs_dir.iterdir()) if p.is_file()]
+        if other_files:
+            hint = (
+                f"\n\nFound these files in 'discs/': {', '.join(other_files[:5])}\n"
+                "If your game is inside a .zip, .7z, or .rar archive, extract it first so the .bin file is directly inside 'discs/'."
+            )
+
     raise FileNotFoundError(
         "No Crash Bandicoot (.bin) disc image found!\n"
         "Drop your legally dumped SCUS-94900 .bin file into the 'discs/' folder\n"
-        "or pass --disc path/to/crash.bin"
+        "or pass --disc path/to/crash.bin" + hint
     )
 
 
@@ -164,8 +175,8 @@ def copy_to_sd(sd_root: Path, build_dir: Path, disc_path: Path) -> None:
     if runner_cia.exists():
         cias_dir = sd_root / "cias"
         cias_dir.mkdir(parents=True, exist_ok=True)
-        log(f"  Copying runner.cia -> {cias_dir / 'PSX2CTR.cia'}")
-        shutil.copy2(runner_cia, cias_dir / "PSX2CTR.cia")
+        log(f"  Copying runner.cia -> {cias_dir / 'PSX2CTR_runner.cia'}")
+        shutil.copy2(runner_cia, cias_dir / "PSX2CTR_runner.cia")
 
 
 def main() -> int:
@@ -239,6 +250,14 @@ def main() -> int:
     if args.fetch_runner:
         log("[5/5] Fetching latest PSX2CTR Universal Runner...")
         fetch_latest_runner(build_dir)
+        runner_cia = build_dir / "runner.cia"
+        runner_3dsx = build_dir / "runner.3dsx"
+        if runner_cia.exists():
+            (build_dir / "sdmc" / "cias").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(runner_cia, build_dir / "sdmc" / "cias" / "PSX2CTR_runner.cia")
+        if runner_3dsx.exists():
+            (build_dir / "sdmc" / "3ds").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(runner_3dsx, build_dir / "sdmc" / "3ds" / "PSX2CTR.3dsx")
     else:
         log("[5/5] Skipping runner download (pass --fetch-runner to download runner.cia / runner.3dsx).")
 

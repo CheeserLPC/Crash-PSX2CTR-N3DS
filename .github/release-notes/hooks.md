@@ -32,9 +32,24 @@ Initial beta release of the native New Nintendo 3DS static recompilation of *Cra
 
 ## How to Build `game.p2c` (First-Time Setup)
 
-1. Download and extract the **Source code (zip)** below *(no `git` needed—`build.py` automatically fetches the `PSX2CTR` SDK if `external/PSX2CTR` is empty)*.
-2. Install [devkitPro](https://devkitpro.org/) (`dkp-pacman -S 3ds-dev`) and Python 3.10+.
-3. Drop your legally dumped *Crash Bandicoot* (`SCUS-94900`) MODE2/2352 `.bin` into `discs/` and run `build.bat` (Windows) or `./build.sh` (Linux/macOS), or `python build.py --fetch-runner --sd <SD_ROOT>`.
+> **New to this?** Follow the **[Step-by-Step Beginner's Install Guide (INSTALL.md)](https://github.com/CheeserLPC/Crash-PSX2CTR-N3DS/blob/master/INSTALL.md)** — it walks through everything in plain English (including what to do after installing Docker Desktop and how to copy files to your New 3DS SD card).
+
+If this is your first time installing, you must build `game.p2c` **once** on a PC from your own disc (you cannot build it directly on the 3DS). First, download and extract the **Source code (zip)** below *(no `git` needed—`build.py` automatically fetches the `PSX2CTR` SDK if `external/PSX2CTR` is empty)*, and have your legally obtained *Crash Bandicoot* (`SCUS-94900`) MODE2/2352 `.bin` disc dump ready.
+
+### Option 1: Docker Build *(Easiest — Zero Toolchain Setup)*
+Best if you don't want to install compilers or devkitPro—only [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine on Linux) is needed.
+
+1. **Open Docker Desktop** and wait until it says **Engine running**.
+2. Put your Crash `.bin` inside the `discs/` folder in the extracted project folder (`build-docker.bat` will also create `discs/` for you if it doesn't exist).
+3. Run the Docker builder:
+   - **Windows:** Double-click `build-docker.bat` *(also offers to copy everything directly to your 3DS SD card when finished!)*
+   - **Linux / macOS:** Run `./build-docker.sh`
+4. Your finished `game.p2c`, `hooks.p2c`, `PSX2CTR_runner.cia`, and `PSX2CTR.3dsx` will be staged in `build-3ds/sdmc/`.
+
+### Option 2: One-Command CLI (`build.py`)
+Best if you already have [devkitPro](https://devkitpro.org/) (`dkp-pacman -S 3ds-dev`) and Python 3.10+ installed:
+
+1. Drop your Crash `.bin` into `discs/` and run `build.bat` (Windows) or `./build.sh` (Linux/macOS), or `python build.py --fetch-runner --sd <SD_ROOT>`.
 
 ---
 
