@@ -1649,42 +1649,42 @@ static const char *const kCrashIslandShort[CRASH_NUM_ISLANDS] = {
 };
 
 /* All 26 Gem/Key Levels + 6 Bosses for Crash Bandicoot (USA, SCUS-94900).
- * Bit indices in g_itemsBitmask1 (0x80061988):
- *   Bits 0..19  : 20 Clear Gems (in progression order)
- *   Bits 20..25 : 6 Colored Gems (Green, Orange, Blue, Red, Purple, Yellow)
- *   Bits 26..27 : 2 Keys (Key 1 = Sunset Vista, Key 2 = Jaws of Darkness) */
+ * Bit indices in g_itemsBitmask1 (0x80061988, bits 0..31) & g_itemsBitmask2 (0x800619AC, 32+bit):
+ *   g_itemsBitmask1: bits 1..29 (1-based map slot order, skipping boss slots 6, 11, 17, 22, 28)
+ *   g_itemsBitmask2: bit 8 (40) = Key 1, bit 10 (42) = Whole Hog,
+ *                    bit 18 (50) = Key 2, bit 20 (52) = Fumbling in the Dark */
 static const CrashLevelMeta kCrashLevels[CRASH_NUM_TRACKED_LEVELS] = {
     /* --- Island 1: N. Sanity Island (8 gem levels) --- */
-    { 0x09u, 0,  49, CRASH_GEM_CLEAR,   0, -1, "N. SANITY BEACH",   "N.SANITY BCH"  },
-    { 0x0Cu, 0,  43, CRASH_GEM_CLEAR,   1, -1, "JUNGLE ROLLERS",    "JUNGLE ROLL"   },
-    { 0x11u, 0,  38, CRASH_GEM_CLEAR,   2, -1, "THE GREAT GATE",    "GREAT GATE"    },
-    { 0x0Eu, 0,  16, CRASH_GEM_CLEAR,   3, -1, "BOULDERS",          "BOULDERS"      },
-    { 0x0Fu, 0,  36, CRASH_GEM_CLEAR,   4, -1, "UPSTREAM",          "UPSTREAM"      },
-    { 0x15u, 0,  87, CRASH_GEM_CLEAR,   5, -1, "ROLLING STONES",    "ROLL STONES"   },
-    { 0x14u, 0,  24, CRASH_GEM_CLEAR,   6, -1, "HOG WILD",          "HOG WILD"      },
-    { 0x1Eu, 0,  47, CRASH_GEM_CLEAR,   7, -1, "NATIVE FORTRESS",   "NATIVE FORT"   },
+    { 0x09u, 0,  49, CRASH_GEM_CLEAR,   1, -1, "N. SANITY BEACH",   "N.SANITY BCH"  },
+    { 0x0Cu, 0,  38, CRASH_GEM_CLEAR,   2, -1, "JUNGLE ROLLERS",    "JUNGLE ROLL"   },
+    { 0x11u, 0,  26, CRASH_GEM_CLEAR,   3, -1, "THE GREAT GATE",    "GREAT GATE"    },
+    { 0x0Eu, 0,  16, CRASH_GEM_CLEAR,   4, -1, "BOULDERS",          "BOULDERS"      },
+    { 0x0Fu, 0,  14, CRASH_GEM_CLEAR,   5, -1, "UPSTREAM",          "UPSTREAM"      },
+    { 0x15u, 0,  46, CRASH_GEM_CLEAR,   7, -1, "ROLLING STONES",    "ROLL STONES"   },
+    { 0x14u, 0,  24, CRASH_GEM_CLEAR,   8, -1, "HOG WILD",          "HOG WILD"      },
+    { 0x1Eu, 0,  42, CRASH_GEM_CLEAR,   9, -1, "NATIVE FORTRESS",   "NATIVE FORT"   },
 
     /* --- Island 2: Wumpa Island (7 gem levels) --- */
-    { 0x18u, 1,  40, CRASH_GEM_CLEAR,   8, -1, "UP THE CREEK",      "UP THE CREEK"  },
-    { 0x12u, 1,  82, CRASH_GEM_GREEN,  20, -1, "THE LOST CITY",     "LOST CITY"     },
-    { 0x1Cu, 1,  67, CRASH_GEM_CLEAR,   9, -1, "TEMPLE RUINS",      "TEMPLE RUINS"  },
-    { 0x20u, 1,  42, CRASH_GEM_CLEAR,  10, -1, "ROAD TO NOWHERE",   "RD NOWHERE"    },
-    { 0x13u, 1,  35, CRASH_GEM_CLEAR,  11, -1, "BOULDER DASH",      "BOULDER DASH"  },
-    { 0x1Au, 1,  90, CRASH_GEM_CLEAR,  12, 26, "SUNSET VISTA",      "SUNSET VISTA"  },
-    { 0x16u, 1,  24, CRASH_GEM_CLEAR,  13, -1, "WHOLE HOG",         "WHOLE HOG"     },
+    { 0x18u, 1,  15, CRASH_GEM_CLEAR,  10, -1, "UP THE CREEK",      "UP THE CREEK"  },
+    { 0x12u, 1,  31, CRASH_GEM_GREEN,  12, -1, "THE LOST CITY",     "LOST CITY"     },
+    { 0x1Cu, 1,  67, CRASH_GEM_CLEAR,  13, -1, "TEMPLE RUINS",      "TEMPLE RUINS"  },
+    { 0x20u, 1,  33, CRASH_GEM_CLEAR,  14, -1, "ROAD TO NOWHERE",   "RD NOWHERE"    },
+    { 0x13u, 1,  35, CRASH_GEM_CLEAR,  15, -1, "BOULDER DASH",      "BOULDER DASH"  },
+    { 0x1Au, 1,  50, CRASH_GEM_CLEAR,  16, 40, "SUNSET VISTA",      "SUNSET VISTA"  },
+    { 0x16u, 1,  24, CRASH_GEM_CLEAR,  42, -1, "WHOLE HOG",         "WHOLE HOG"     },
 
     /* --- Island 3: Cortex Island (11 gem levels) --- */
-    { 0x05u, 2,  86, CRASH_GEM_CLEAR,  14, -1, "HEAVY MACHINERY",   "HEAVY MACH."   },
-    { 0x04u, 2,  42, CRASH_GEM_CLEAR,  15, -1, "CORTEX POWER",      "CORTEX POWER"  },
-    { 0x03u, 2,  52, CRASH_GEM_ORANGE, 21, -1, "GENERATOR ROOM",    "GENERATOR RM"  },
-    { 0x07u, 2,  39, CRASH_GEM_BLUE,   22, -1, "TOXIC WASTE",       "TOXIC WASTE"   },
-    { 0x23u, 2,  45, CRASH_GEM_CLEAR,  16, -1, "THE HIGH ROAD",     "THE HIGH RD"   },
-    { 0x22u, 2,  51, CRASH_GEM_RED,    23, -1, "SLIPPERY CLIMB",    "SLIPPRY CLMB"  },
-    { 0x28u, 2,  15, CRASH_GEM_PURPLE, 24, -1, "LIGHTS OUT",        "LIGHTS OUT"    },
-    { 0x1Du, 2, 112, CRASH_GEM_CLEAR,  17, 27, "JAWS OF DARKNESS",  "JAWS DARKNSS"  },
-    { 0x06u, 2,  27, CRASH_GEM_CLEAR,  18, -1, "CASTLE MACHINERY",  "CASTLE MACH."  },
-    { 0x29u, 2,  36, CRASH_GEM_YELLOW, 25, -1, "THE LAB",           "THE LAB"       },
-    { 0x2Au, 2,  18, CRASH_GEM_CLEAR,  19, -1, "FUMBLING IN DARK",  "FUMBLING DRK"  },
+    { 0x05u, 2,  33, CRASH_GEM_CLEAR,  18, -1, "HEAVY MACHINERY",   "HEAVY MACH."   },
+    { 0x04u, 2,  41, CRASH_GEM_CLEAR,  19, -1, "CORTEX POWER",      "CORTEX POWER"  },
+    { 0x03u, 2,  44, CRASH_GEM_ORANGE, 20, -1, "GENERATOR ROOM",    "GENERATOR RM"  },
+    { 0x07u, 2,  26, CRASH_GEM_BLUE,   21, -1, "TOXIC WASTE",       "TOXIC WASTE"   },
+    { 0x23u, 2,  18, CRASH_GEM_CLEAR,  23, -1, "THE HIGH ROAD",     "THE HIGH RD"   },
+    { 0x22u, 2,  31, CRASH_GEM_RED,    24, -1, "SLIPPERY CLIMB",    "SLIPPRY CLMB"  },
+    { 0x28u, 2,  15, CRASH_GEM_PURPLE, 25, -1, "LIGHTS OUT",        "LIGHTS OUT"    },
+    { 0x1Du, 2, 112, CRASH_GEM_CLEAR,  26, 50, "JAWS OF DARKNESS",  "JAWS DARKNSS"  },
+    { 0x06u, 2,  27, CRASH_GEM_CLEAR,  27, -1, "CASTLE MACHINERY",  "CASTLE MACH."  },
+    { 0x29u, 2,  36, CRASH_GEM_YELLOW, 29, -1, "THE LAB",           "THE LAB"       },
+    { 0x2Au, 2,  18, CRASH_GEM_CLEAR,  52, -1, "FUMBLING IN DARK",  "FUMBLING DRK"  },
 
     /* --- 6 Bosses (for HUD banner identification; not shown in Gem Atlas grid) --- */
     { 0x0Au, 0,   0, CRASH_GEM_NONE,   -1, -1, "PAPU PAPU",         "PAPU PAPU"     },
@@ -1739,14 +1739,20 @@ static const CrashLevelMeta *crash_find_level(u32 level_id)
 
 static bool crash_has_gem(const CrashUiState *st, const CrashLevelMeta *m)
 {
-    if (!st || !m || m->gem_bit < 0 || m->gem_bit >= 32) return false;
-    return ((st->items_mask1 >> (u32)m->gem_bit) & 1u) != 0u;
+    if (!st || !m || m->gem_bit < 0 || m->gem_bit >= 64) return false;
+    if (m->gem_bit < 32) {
+        return ((st->items_mask1 >> (u32)m->gem_bit) & 1u) != 0u;
+    }
+    return ((st->items_mask2 >> (u32)(m->gem_bit - 32)) & 1u) != 0u;
 }
 
 static bool crash_has_key(const CrashUiState *st, const CrashLevelMeta *m)
 {
-    if (!st || !m || m->key_bit < 0 || m->key_bit >= 32) return false;
-    return ((st->items_mask1 >> (u32)m->key_bit) & 1u) != 0u;
+    if (!st || !m || m->key_bit < 0 || m->key_bit >= 64) return false;
+    if (m->key_bit < 32) {
+        return ((st->items_mask1 >> (u32)m->key_bit) & 1u) != 0u;
+    }
+    return ((st->items_mask2 >> (u32)(m->key_bit - 32)) & 1u) != 0u;
 }
 
 static u32 crash_count_gems(const CrashUiState *st)
