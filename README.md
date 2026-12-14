@@ -40,8 +40,8 @@
 ### Option 1: One-Command Builder (`build.py`)
 1. Clone this repository (with submodules) or download the source archive:
    ```bash
-   git clone --recursive https://github.com/CheeserLPC/Crash-PSX2CTR.git
-   cd Crash-PSX2CTR
+   git clone --recursive https://github.com/CheeserLPC/Crash-PSX2CTR-N3DS.git
+   cd Crash-PSX2CTR-N3DS
    ```
 2. Drop your Crash `.bin` into `discs/` (or pass `--disc path/to/crash.bin`).
 3. Run:
