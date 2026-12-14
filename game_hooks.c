@@ -272,9 +272,9 @@ const PalConfig *pal_get_config(void)
 }
 
 /* -------------------------------------------------------------------------
- * Runtime 60 FPS interpolation toggle (enabled by default; UI added later)
+ * Runtime 60 FPS interpolation toggle (disabled by default; toggle in OPTIONS)
  * ------------------------------------------------------------------------- */
-static bool sOptInterp60fps = true;
+static bool sOptInterp60fps = false;
 
 bool crash_get_interp_60fps(void)
 {

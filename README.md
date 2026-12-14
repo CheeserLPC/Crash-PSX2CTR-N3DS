@@ -13,9 +13,9 @@
 - **Native New 3DS Static Recompilation (804 MHz + L2 Cache):**
   - Lifts MIPS R3000A + GTE machine code from `SCUS_949.00` directly to native ARM11 C11 with `PS1_FAST_R32` / `PS1_INLINE_MEM` fast-paths.
   - Runs at full New 3DS clock speed (`osSetSpeedupEnable(true)`) with 178 MB extended application memory (`runner.cia`) or 124 MB (`runner.3dsx`).
-- **60 FPS Interpolated 2D Gameplay (30 Hz Simulation + 60 Hz Render):**
+- **60 FPS Interpolated 2D Gameplay (Opt-In, 30 Hz Simulation + 60 Hz Render):**
   - Smooth 60 FPS rendering driven by Crash's `GfxSwapBuffers` (`0x80016E5C`) load-time function detour inside `hooks.p2c`, interpolating GOOL objects and camera state with zero permanent patching of lifted game code.
-  - Automatic cooldown fallback keeps heavy scenes at rock-solid 30 Hz simulation and full-speed music with zero black flashes.
+  - Disabled by default; enable **60FPS INTERP** in the bottom-screen **`OPTIONS`** tab (automatic 30 Hz cooldown fallback keeps heavy scenes and music at full speed).
 - **Hardware Stereoscopic 3D (~30 FPS) & `800×240` Wide 2D Mode:**
   - Automatically renders at native `800×240` when the 3D slider is off (`enable_800px_2d`), and seamlessly switches to `400×240` hardware Stereoscopic 3D when the slider is raised.
   - Hor+ 5:3 widescreen (`widescreen_hor_plus` + `frustum_widen`).
