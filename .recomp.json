@@ -1,0 +1,31 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Crash Bandicoot",
+  "wikidata": "Q719176",
+  "system": "PS1",
+  "type": "recomp",
+  "project": "Crash-PSX2CTR-N3DS",
+  "status": "playable",
+  "targets": [
+    "New 3DS"
+  ],
+  "toolchain": "PSX2CTR",
+  "approach": "Static MIPS R3000A + GTE recompilation to native ARM11 C11 with 3-way split architecture (Universal Runner, user-built game.p2c, and OTA-updatable hooks.p2c).",
+  "original": {
+    "region": "USA",
+    "serial": "SCUS-94900"
+  },
+  "maintainers": [
+    {
+      "name": "CheeserLPC",
+      "link": "https://github.com/CheeserLPC"
+    }
+  ],
+  "links": [
+    {
+      "label": "PSX2CTR SDK",
+      "url": "https://github.com/CheeserLPC/PSX2CTR"
+    }
+  ],
+  "notes": "Playable Split/OTA Beta for New 3DS / New 2DS XL with 60 FPS, Stereo 3D, and 800px 2D support."
+}
